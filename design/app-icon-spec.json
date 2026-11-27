@@ -1,0 +1,39 @@
+{
+  "selected_preview": "Glow Dunkle Mitte 05",
+  "base_foreground_sha256": "771df6a73767f7da3b569583a01279d9e0cd85148e2a4b87817078cc3ca3ba48",
+  "foreground_geometry": "unchanged: translate(18 18) scale(3)",
+  "adaptive_layer_viewBox": "0 0 108 108",
+  "visible_launcher_viewBox": "18 18 72 72",
+  "white_halo": {
+    "name": "Enger wei\u00dfer Halo",
+    "rx": 25,
+    "ry": 29,
+    "alpha": 0.17,
+    "blur": 2.6
+  },
+  "strength": {
+    "name": "Dezent verst\u00e4rkt",
+    "alpha": 0.72,
+    "bloom": 0.37
+  },
+  "fade": {
+    "name": "Am weitesten auslaufend",
+    "blur": 6.6,
+    "tailBlur": 9.8,
+    "tailAlpha": 0.19
+  },
+  "interior_glow": {
+    "region": {
+      "name": "Breite Mitte",
+      "kind": "ellipse",
+      "cx": 54,
+      "cy": 55,
+      "rx": 25,
+      "ry": 29
+    },
+    "level": {
+      "name": "Innen sehr wenig Glow",
+      "remaining": 0.18
+    }
+  }
+}

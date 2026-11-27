@@ -1,0 +1,26 @@
+# Private Android signing material — keep outside the repository.
+signing/
+.private/
+*.p12
+*.pfx
+*.jks
+*.keystore
+signing.json
+.env
+.env.*
+!.env.example
+# Local toolchains, build products and personal data.
+.toolcache/
+build/
+dist/
+APK/
+*.apk
+*.aab
+*.apks
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+local.properties
+*.log

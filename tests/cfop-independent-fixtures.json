@@ -1,0 +1,1819 @@
+{
+  "engine": "cubing.js 0.58.2 KPuzzle 3x3x3",
+  "sources": [
+    "https://jperm.net/algs/2lookoll",
+    "https://jperm.net/algs/2look/pll"
+  ],
+  "centerColors": {
+    "R": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "R'": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "R2": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "L": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "L'": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "L2": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "U": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "U'": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "U2": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "D": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "D'": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "D2": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "F": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "F'": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "F2": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "B": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "B'": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "B2": {
+      "U": "Y",
+      "D": "W",
+      "F": "V",
+      "B": "B",
+      "R": "O",
+      "L": "R"
+    },
+    "r": {
+      "U": "V",
+      "D": "B",
+      "F": "W",
+      "B": "Y",
+      "R": "O",
+      "L": "R"
+    },
+    "r'": {
+      "U": "B",
+      "D": "V",
+      "F": "Y",
+      "B": "W",
+      "R": "O",
+      "L": "R"
+    },
+    "r2": {
+      "U": "W",
+      "D": "Y",
+      "F": "B",
+      "B": "V",
+      "R": "O",
+      "L": "R"
+    },
+    "l": {
+      "U": "B",
+      "D": "V",
+      "F": "Y",
+      "B": "W",
+      "R": "O",
+      "L": "R"
+    },
+    "l'": {
+      "U": "V",
+      "D": "B",
+      "F": "W",
+      "B": "Y",
+      "R": "O",
+      "L": "R"
+    },
+    "l2": {
+      "U": "W",
+      "D": "Y",
+      "F": "B",
+      "B": "V",
+      "R": "O",
+      "L": "R"
+    },
+    "u": {
+      "U": "Y",
+      "D": "W",
+      "F": "O",
+      "B": "R",
+      "R": "B",
+      "L": "V"
+    },
+    "u'": {
+      "U": "Y",
+      "D": "W",
+      "F": "R",
+      "B": "O",
+      "R": "V",
+      "L": "B"
+    },
+    "u2": {
+      "U": "Y",
+      "D": "W",
+      "F": "B",
+      "B": "V",
+      "R": "R",
+      "L": "O"
+    },
+    "d": {
+      "U": "Y",
+      "D": "W",
+      "F": "R",
+      "B": "O",
+      "R": "V",
+      "L": "B"
+    },
+    "d'": {
+      "U": "Y",
+      "D": "W",
+      "F": "O",
+      "B": "R",
+      "R": "B",
+      "L": "V"
+    },
+    "d2": {
+      "U": "Y",
+      "D": "W",
+      "F": "B",
+      "B": "V",
+      "R": "R",
+      "L": "O"
+    },
+    "f": {
+      "U": "R",
+      "D": "O",
+      "F": "V",
+      "B": "B",
+      "R": "Y",
+      "L": "W"
+    },
+    "f'": {
+      "U": "O",
+      "D": "R",
+      "F": "V",
+      "B": "B",
+      "R": "W",
+      "L": "Y"
+    },
+    "f2": {
+      "U": "W",
+      "D": "Y",
+      "F": "V",
+      "B": "B",
+      "R": "R",
+      "L": "O"
+    },
+    "b": {
+      "U": "O",
+      "D": "R",
+      "F": "V",
+      "B": "B",
+      "R": "W",
+      "L": "Y"
+    },
+    "b'": {
+      "U": "R",
+      "D": "O",
+      "F": "V",
+      "B": "B",
+      "R": "Y",
+      "L": "W"
+    },
+    "b2": {
+      "U": "W",
+      "D": "Y",
+      "F": "V",
+      "B": "B",
+      "R": "R",
+      "L": "O"
+    },
+    "M": {
+      "U": "B",
+      "D": "V",
+      "F": "Y",
+      "B": "W",
+      "R": "O",
+      "L": "R"
+    },
+    "M'": {
+      "U": "V",
+      "D": "B",
+      "F": "W",
+      "B": "Y",
+      "R": "O",
+      "L": "R"
+    },
+    "M2": {
+      "U": "W",
+      "D": "Y",
+      "F": "B",
+      "B": "V",
+      "R": "O",
+      "L": "R"
+    },
+    "E": {
+      "U": "Y",
+      "D": "W",
+      "F": "R",
+      "B": "O",
+      "R": "V",
+      "L": "B"
+    },
+    "E'": {
+      "U": "Y",
+      "D": "W",
+      "F": "O",
+      "B": "R",
+      "R": "B",
+      "L": "V"
+    },
+    "E2": {
+      "U": "Y",
+      "D": "W",
+      "F": "B",
+      "B": "V",
+      "R": "R",
+      "L": "O"
+    },
+    "S": {
+      "U": "R",
+      "D": "O",
+      "F": "V",
+      "B": "B",
+      "R": "Y",
+      "L": "W"
+    },
+    "S'": {
+      "U": "O",
+      "D": "R",
+      "F": "V",
+      "B": "B",
+      "R": "W",
+      "L": "Y"
+    },
+    "S2": {
+      "U": "W",
+      "D": "Y",
+      "F": "V",
+      "B": "B",
+      "R": "R",
+      "L": "O"
+    },
+    "x": {
+      "U": "V",
+      "D": "B",
+      "F": "W",
+      "B": "Y",
+      "R": "O",
+      "L": "R"
+    },
+    "x'": {
+      "U": "B",
+      "D": "V",
+      "F": "Y",
+      "B": "W",
+      "R": "O",
+      "L": "R"
+    },
+    "x2": {
+      "U": "W",
+      "D": "Y",
+      "F": "B",
+      "B": "V",
+      "R": "O",
+      "L": "R"
+    },
+    "y": {
+      "U": "Y",
+      "D": "W",
+      "F": "O",
+      "B": "R",
+      "R": "B",
+      "L": "V"
+    },
+    "y'": {
+      "U": "Y",
+      "D": "W",
+      "F": "R",
+      "B": "O",
+      "R": "V",
+      "L": "B"
+    },
+    "y2": {
+      "U": "Y",
+      "D": "W",
+      "F": "B",
+      "B": "V",
+      "R": "R",
+      "L": "O"
+    },
+    "z": {
+      "U": "R",
+      "D": "O",
+      "F": "V",
+      "B": "B",
+      "R": "Y",
+      "L": "W"
+    },
+    "z'": {
+      "U": "O",
+      "D": "R",
+      "F": "V",
+      "B": "B",
+      "R": "W",
+      "L": "Y"
+    },
+    "z2": {
+      "U": "W",
+      "D": "Y",
+      "F": "V",
+      "B": "B",
+      "R": "R",
+      "L": "O"
+    }
+  },
+  "cases": {
+    "oll_line": {
+      "algorithm": "F R U R' U' F'",
+      "f2lSolved": true,
+      "orientedEdges": 2,
+      "orientedCorners": 2,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            1,
+            2,
+            0,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            3,
+            2,
+            1,
+            0,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "oll_lshape": {
+      "algorithm": "f R U R' U' f'",
+      "f2lSolved": true,
+      "orientedEdges": 2,
+      "orientedCorners": 2,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            3,
+            1,
+            0,
+            2,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            3,
+            2,
+            1,
+            0,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "oll_dot": {
+      "algorithm": "F R U R' U' F' f R U R' U' f'",
+      "f2lSolved": true,
+      "orientedEdges": 0,
+      "orientedCorners": 0,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            1,
+            0,
+            3,
+            2,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            2,
+            1,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "oll_sune": {
+      "algorithm": "R U R' U R U2 R'",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 1,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            0,
+            2,
+            3,
+            1,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            2,
+            3,
+            0,
+            1,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "oll_antisune": {
+      "algorithm": "R U2 R' U' R U' R'",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 1,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            0,
+            3,
+            1,
+            2,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            2,
+            3,
+            0,
+            1,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "oll_h": {
+      "algorithm": "R U R' U R U' R' U R U2 R'",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 0,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            0,
+            3,
+            1,
+            2,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            1,
+            2,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "oll_pi": {
+      "algorithm": "R U2 R2 U' R2 U' R2 U2 R",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 0,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            2,
+            1,
+            3,
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            2,
+            3,
+            0,
+            1,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            2,
+            1,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "oll_u": {
+      "algorithm": "R2 D R' U2 R D' R' U2 R'",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 2,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            3,
+            0,
+            2,
+            1,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            2,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "oll_t": {
+      "algorithm": "r U R' U' r' F R F'",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 2,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            0,
+            2,
+            3,
+            1,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "oll_l": {
+      "algorithm": "F R' F' r U R U' r'",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 2,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            0,
+            3,
+            1,
+            2,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "pll_t": {
+      "algorithm": "R U R' U' R' F R2 U' R' U' R U R' F'",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 4,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            0,
+            3,
+            2,
+            1,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            1,
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "pll_y": {
+      "algorithm": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 4,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            0,
+            1,
+            3,
+            2,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            2,
+            1,
+            0,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "pll_ua": {
+      "algorithm": "R U' R U R U R U' R' U' R2",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 4,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            1,
+            3,
+            2,
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "pll_ub": {
+      "algorithm": "R2 U R U R' U' R' U' R' U R'",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 4,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            3,
+            0,
+            2,
+            1,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "pll_h": {
+      "algorithm": "M2 U M2 U2 M2 U M2",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 4,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            2,
+            3,
+            0,
+            1,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "pll_z": {
+      "algorithm": "M' U M2 U M2 U M' U2 M2",
+      "f2lSolved": true,
+      "orientedEdges": 4,
+      "orientedCorners": 4,
+      "orbits": {
+        "EDGES": {
+          "pieces": [
+            2,
+            1,
+            0,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CORNERS": {
+          "pieces": [
+            3,
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            7
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CENTERS": {
+          "pieces": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "orientationMod": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+(function(root){'use strict';
+class SolveClock {
+ constructor(options={}){this.now=options.now||(()=>performance.now());this.wall=options.wall||(()=>Date.now());this.changed=options.changed||(()=>{});this.cue=options.cue||(()=>{});this.finished=options.finished||(()=>{});this.persist=options.persist||(()=>{});this.phase='idle';this.active=null;this.pressed=false;this.ignoreRelease=false;this.armed=false;this.cues=new Set();this.blockUntil=0;}
+ configure(settings,type,sessionId,scramble){if(this.isActive())throw Error("The attempt is still running.");this.settings={...settings};this.type=JSON.parse(JSON.stringify(type));this.sessionId=sessionId;this.scramble=scramble;this.phase='idle';this.armed=false;this.changed(this);}
+ isActive(){return this.phase==='inspection'||this.phase==='running';}
+ snapshot(){if(!this.isActive())return null;return {phase:this.phase,typeId:this.type.id,sessionId:this.sessionId,type:this.type,settings:this.settings,scramble:this.scramble,start:this.start,inspectionStart:this.inspectionStart||null,epochStart:this.epochStart,epochInspection:this.epochInspection||null,clockOrigin:this.clockOrigin,penalty:this.penalty||'none',splits:(this.splits||[]).slice(),updated:this.wall()};}
+ save(){this.persist(this.snapshot());}
+ restore(active,origin){this.type=active.type;this.settings=active.settings;this.sessionId=active.sessionId;this.scramble=active.scramble;this.phase=active.phase;this.start=active.start;this.inspectionStart=active.inspectionStart;this.epochStart=active.epochStart;this.epochInspection=active.epochInspection;this.penalty=active.penalty||'none';this.splits=active.splits||[];this.clockOrigin=origin;this.cues=new Set();const same=active.clockOrigin===origin&&this.now()>=(active.phase==='running'?active.start:active.inspectionStart);if(!same){if(this.start!==undefined&&this.start!==null)this.start=this.now()-(this.wall()-this.epochStart);if(this.inspectionStart!==null)this.inspectionStart=this.now()-(this.wall()-this.epochInspection);}this.tick();this.changed(this);}
+ beginInspection(){this.phase='inspection';this.inspectionStart=this.now();this.epochInspection=this.wall();this.clockOrigin=this.origin;this.penalty='none';this.splits=[];this.cues=new Set();this.save();this.changed(this);}
+ beginRun(at=this.now()){if(this.phase==='inspection'){const elapsed=at-this.inspectionStart,limit=this.settings.inspectionSeconds*1000;if(this.settings.inspectionMode==='official'&&limit>0){if(elapsed>=limit+2000){this.endDnf();return;}this.penalty=elapsed>=limit?'+2':'none';}}else{this.penalty='none';this.splits=[];}this.phase='running';this.start=at;this.epochStart=this.wall()-(this.now()-at);this.clockOrigin=this.origin;this.armed=false;this.save();this.changed(this);}
+ down(){if(this.pressed||this.now()<this.blockUntil)return;this.pressed=true;this.ignoreRelease=false;this.pressedAt=this.now();this.armed=false;if(this.phase==='running'){this.ignoreRelease=true;this.splitOrStop();return;}const inspection=this.type.inspection&&this.settings.inspectionSeconds>0;if(this.phase==='idle'&&inspection&&this.settings.inspectionMode==='hold')this.beginInspection();this.changed(this);}
+ up(){if(!this.pressed)return;this.pressed=false;if(this.ignoreRelease){this.ignoreRelease=false;this.armed=false;this.changed(this);return;}if(this.phase==='running')return;const held=this.now()-this.pressedAt,inspect=this.type.inspection&&this.settings.inspectionSeconds>0,mode=this.settings.inspectionMode;
+  if(this.phase==='idle'&&inspect){this.beginInspection();return;}
+  if(mode==='official'&&(this.phase==='inspection'||!inspect)){if(held>=500)this.beginRun();}
+  else this.beginRun();this.armed=false;this.changed(this);
+ }
+ cancelPress(){this.pressed=false;this.armed=false;this.changed(this);}
+ elapsed(){return this.phase==='running'?Math.max(0,this.now()-this.start):0;}
+ inspectionElapsed(){return this.phase==='inspection'?Math.max(0,this.now()-this.inspectionStart):0;}
+ tick(){const now=this.now();if(this.pressed&&!this.armed&&this.settings?.inspectionMode==='official'&&this.phase!=='running'&&(this.phase==='inspection'||!this.type.inspection||this.settings.inspectionSeconds===0)&&now-this.pressedAt>=500){this.armed=true;this.cue('ready');}
+  if(this.phase==='inspection'){const elapsed=this.inspectionElapsed(),limit=this.settings.inspectionSeconds*1000,sec=Math.floor(elapsed/1000);if(this.settings.inspectionSounds){const cues=this.settings.inspectionSound==='official'?[[8000,'eight'],[12000,'twelve']]:[[(this.settings.inspectionSeconds-3)*1000,'beep'],[(this.settings.inspectionSeconds-2)*1000,'beep'],[(this.settings.inspectionSeconds-1)*1000,'beep']];for(const [at,cue] of cues)if(at>0&&elapsed>=at&&!this.cues.has(at)){this.cues.add(at);if(elapsed-at<1000)this.cue(cue);}}
+   if(limit>0&&elapsed>=limit){if(this.settings.inspectionMode==='automatic'){this.beginRun(this.inspectionStart+limit);if(this.settings.inspectionSounds)this.cue('beep');}else if(this.settings.inspectionMode==='hold'||elapsed>=limit+2000)this.endDnf();else this.penalty='+2';}
+  }this.changed(this);
+ }
+ splitOrStop(){const ms=Math.max(1,Math.round(this.elapsed()));if(this.type.steps.length&&this.splits.length<this.type.steps.length-1){this.splits.push(ms-this.splits.reduce((a,x)=>a+x,0));this.cue('split');this.blockUntil=this.now()+150;this.save();this.changed(this);}else this.complete(ms,this.penalty||'none');}
+ endDnf(){this.ignoreRelease=true;this.pressed=false;this.complete(null,'DNF');}
+ complete(timeMs,penalty,extra={}){const at=this.wall(),splits=extra.smart?[]:this.splits.slice();if(timeMs!==null&&this.type.steps.length&&!extra.smart)splits.push(Math.max(0,timeMs-splits.reduce((a,x)=>a+x,0)));this.phase='idle';this.pressed=false;this.ignoreRelease=true;this.armed=false;this.blockUntil=this.now()+250;this.active=null;this.finished({timeMs,penalty,priorPenalty:'none',timestamp:at,splits,scramble:this.scramble,typeId:this.type.id,sessionId:this.sessionId,...extra});this.changed(this);}
+ abandon(){this.phase='idle';this.active=null;this.pressed=false;this.armed=false;this.ignoreRelease=true;this.persist(null);this.changed(this);}
+}
+root.SolveClock=SolveClock;if(typeof module!=='undefined')module.exports=SolveClock;
+})(typeof window!=='undefined'?window:globalThis);

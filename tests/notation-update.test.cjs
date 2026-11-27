@@ -1,0 +1,59 @@
+const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'../../..'),out=path.join(root,'work/notation_update');
+(async()=>{
+ const browser=await chromium.launch({executablePath:path.join(root,'work/browser/chrome-headless-shell-linux64/chrome-headless-shell'),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+ const ctx=await browser.newContext({viewport:{width:412,height:915},isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{window.__effects=[];{const saved=JSON.parse(localStorage.getItem('cfop.trainer.v1')||'{}');localStorage.setItem('cfop.trainer.v1',JSON.stringify({...saved,aboutSeen:true,cfopIntroSeen:true,timerHelpSeen:true}));}window.AndroidBridge={setKeepAwake(){},setAppearance(){},stopFeedback(){},playFeedback(...a){__effects.push(a)}};});
+ await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname!=='cfop.test')return r.abort();const name=u.pathname==='/'?'index.html':u.pathname.slice(1);return r.fulfill({contentType:name.endsWith('.js')?'application/javascript':name.endsWith('.css')?'text/css':'text/html',body:fs.readFileSync(path.join(__dirname,'../web',name))});});
+ const p=await ctx.newPage(),errors=[],checks=[];p.on('pageerror',e=>errors.push(e.message));
+ const click=(a,sel='')=>p.locator(`${a==='close-menu'?'button':''}[data-action="${a}"]${sel}`).first().click();
+ const pref=k=>click('preference',`[data-pref=${k}]`);
+ const menu=async screen=>{await click('menu');await click('menu-group','[data-group=notation]');if(screen==='trainer')await click('trainer');else await click('menu-notation',`[data-screen=${screen}]`);};
+ const shot=async name=>{await p.clock.runFor(350);await p.screenshot({path:path.join(out,name)})};
+ const zone=async f=>{const b=await p.locator('#main-cube').boundingBox();await p.mouse.click(b.x+b.width*f,b.y+b.height*.5);};
+ const correct=async()=>{const q=await p.evaluate(()=>CFOP.getQuiz().question);await p.locator('[data-action=answer]').evaluateAll((els,t)=>els.find(e=>e.dataset.token===t).click(),q.target);};
+ await p.goto('http://cfop.test');await p.locator('[data-action=open-mode][data-screen=home]').click();await p.clock.install();
+ const store=await p.evaluate(()=>CFOP.getStore());for(const [k,v] of Object.entries({theme:'glass',fontSize:'normal',cubeSize:115,reduceTransparency:false,showNotation:true,showControls:false,keepAwake:true,haptics:true,hapticStrength:1,turnSound:false,soundStyle:'cube',auto:false,loop:true,speed:2000,hideHelp:false,quizCount:5,quizSound:true,quizHaptics:true}))assert.equal(store[k],v,k);
+ const home=await p.locator('main').innerText();assert(home.startsWith('Beginner CFOP'));for(const text of ['Dein nächster Schritt.','Vier Schritte.','Deine Favoriten','Dein Weg zum','Alles auch ohne Internet.'])assert(!home.includes(text),text);
+ assert.equal(await p.locator('.phase-grid .category-card canvas').count(),4);
+ checks.push('fresh-install screenshot defaults; minimal home; white-up home Cross without changing training data');
+ await shot('01_home.png');await menu('trainer');
+ assert.equal(await p.locator('.training-card').count(),3);assert.equal(await p.locator('.stat').count(),3);assert.equal(await p.locator('.section-head,.training-card .tag,.notation-overview .tip').count(),0);
+ await shot('02_notation.png');await click('quiz-setup');
+ const slider=p.locator('#quiz-count');assert.equal(await slider.getAttribute('max'),'50');assert.equal(await slider.getAttribute('min'),'5');assert.equal(await slider.getAttribute('step'),'5');
+ await slider.evaluate(e=>{e.value=10;e.dispatchEvent(new Event('input',{bubbles:true}))});assert.equal(await p.locator('#quiz-count-output').innerText(),'10');await click('level','[data-level=slice]');assert.equal(await p.locator('#quiz-count').inputValue(),'10');await shot('03_quiz_setup.png');await click('start-quiz');
+ assert((await p.locator('.quiz-header').innerText()).includes('1 von 10'));
+ assert(await p.locator('.answers').evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('[data-action=replay]'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+ await correct();assert.equal(await p.evaluate(()=>CFOP.getQuiz().correct),1);assert.deepEqual(await p.evaluate(()=>__effects.filter(e=>e[0]==='quiz-correct').at(-1)),['quiz-correct',1,true,0,'confirmation']);
+ await p.clock.runFor(300);assert.equal(await p.evaluate(()=>CFOP.getQuiz().number),0);await click('settings-page');await p.clock.runFor(1200);assert.equal(await p.evaluate(()=>CFOP.getQuiz().number),0);assert((await p.locator('main').innerText()).includes('Häufig verwechselte Züge'));
+ await pref('quizSound');await pref('quizHaptics');await click('back');await p.clock.runFor(660);assert.equal(await p.evaluate(()=>CFOP.getQuiz().number),1);assert.equal(await p.evaluate(()=>CFOP.getQuiz().correct),1);
+ const q=await p.evaluate(()=>CFOP.getQuiz().question);await p.locator('[data-action=answer]').evaluateAll((els,t)=>els.find(e=>e.dataset.token!==t).click(),q.target);await p.clock.runFor(1300);assert.equal(await p.evaluate(()=>CFOP.getQuiz().number),1);assert.equal(await p.locator('#quiz-next').isVisible(),true);assert.equal(await p.evaluate(()=>__effects.filter(e=>e[0]==='quiz-wrong').length),0);
+ await click('quiz-correction-replay');await click('settings-page');await pref('quizHaptics');await click('back');await click('quiz-next');
+ const q2=await p.evaluate(()=>CFOP.getQuiz().question);await p.locator('[data-action=answer]').evaluateAll((els,t)=>els.find(e=>e.dataset.token!==t).click(),q2.target);assert.deepEqual(await p.evaluate(()=>__effects.filter(e=>e[0]==='quiz-wrong').at(-1)),['quiz-wrong',1,false,0,'confirmation']);await click('quiz-correction-next');
+ await correct();await p.evaluate(()=>CFOP.pause());await p.clock.runFor(1200);assert.equal(await p.evaluate(()=>CFOP.getQuiz().number),3);await p.evaluate(()=>CFOP.resume());await p.clock.runFor(660);assert.equal(await p.evaluate(()=>CFOP.getQuiz().number),4);
+ assert.deepEqual(await p.evaluate(()=>__effects.filter(e=>e[0]==='quiz-correct').at(-1)),['quiz-correct',1,false,0,'confirmation']);
+ await correct();await click('menu');await p.clock.runFor(1000);assert.equal(await p.evaluate(()=>CFOP.getQuiz().number),4);await click('close-menu');await p.clock.runFor(660);assert.equal(await p.evaluate(()=>CFOP.getQuiz().number),5);
+ for(let i=5;i<10;i++){await correct();await p.clock.runFor(660);}assert.equal(await p.evaluate(()=>CFOP.getRoute().screen),'quiz-result');assert.equal(await p.evaluate(()=>CFOP.getStore().sessions),1);assert((await p.locator('.result-num').innerText()).includes('/ 10'));
+ await p.clock.runFor(1500);assert.equal(await p.evaluate(()=>CFOP.getStore().sessions),1);
+ checks.push('10-question round; correct auto-advance; wrong stays; independent sound/haptics; replay below answers; no double scoring; settings/menu/background pause countdown');
+ await menu('quiz-setup');await p.locator('#quiz-count').evaluate(e=>{e.value=50;e.dispatchEvent(new Event('input',{bubbles:true}))});await click('start-quiz');for(let i=0;i<50;i++){await correct();await p.clock.runFor(660);}assert.equal(await p.evaluate(()=>CFOP.getRoute().screen),'quiz-result');assert((await p.locator('.result-num').innerText()).includes('50 / 50'));assert.equal(await p.evaluate(()=>CFOP.getStore().sessions),2);
+ checks.push('full 50-question round completes exactly once with correct denominator');
+ await menu('read-setup');assert.equal(await p.locator('[data-action=start-read]').count(),1);await click('read-mode','[data-mode=sequence]');await click('level','[data-level=wide]');await shot('04_read_setup.png');await click('start-read');
+ const first=await p.locator('.read-formula').innerText();assert.equal(await p.locator('.read-formula span').count(),3);assert((await p.locator('.quiz-header').innerText()).includes('Kurze Folge'));assert.equal(await p.locator('[data-action=read-mode]').count(),0);assert.equal(await p.locator('.read-transport').isVisible(),false);for(const text of ['Deine Hände sind dran.','Lies die Folge','Die App prüft'])assert(!(await p.locator('main').innerText()).includes(text));
+ // Concealed controls reveal anywhere, then the normal guide applies to cube navigation.
+ await zone(.8);assert.equal(await p.locator('.cube-help-backdrop').count(),0);assert.equal(await p.evaluate(()=>CFOP.getReading().tasks[0].revealed),true);assert.equal(await p.evaluate(()=>CFOP.getPlayer().position),3);
+ await zone(.15);assert.equal(await p.locator('.cube-help-backdrop').count(),1);await p.locator('#hide-help').check();await click('close-help');await zone(.15);await p.clock.runFor(800);assert.equal(await p.evaluate(()=>CFOP.getPlayer().position),2);assert.equal(await p.evaluate(()=>CFOP.getReading().index),0);
+ await click('settings-page');await pref('showControls');await click('back');assert.equal(await p.evaluate(()=>CFOP.getPlayer().position),2);await click('read-next');await p.clock.runFor(800);assert.equal(await p.evaluate(()=>CFOP.getReading().index),0);assert.equal(await p.evaluate(()=>CFOP.getPlayer().position),3);await click('read-next');assert.equal(await p.evaluate(()=>CFOP.getReading().index),1);await click('reveal');
+ for(let i=0;i<3;i++){await click('read-previous');await p.clock.runFor(800);}await click('read-previous');assert.equal(await p.evaluate(()=>CFOP.getReading().index),0);assert.equal(await p.locator('.read-formula').innerText(),first);assert.equal(await p.evaluate(()=>CFOP.getPlayer().position),3);
+ await shot('05_read_task.png');await click('read-rate','[data-rating=good]');assert.equal(await p.evaluate(()=>CFOP.getStore().readDone),1);for(let i=0;i<3;i++){await click('read-previous');await p.clock.runFor(800);}await click('read-previous');assert.equal(await p.locator('[data-action=read-rate]').first().isDisabled(),true);
+ checks.push('stable setup selectors; full reveal cover; sequences reveal final state; zones/buttons step moves before task boundary; history and partial positions persist; rating cannot count twice; cube guide remains available');
+ for(const width of [320,360,412,800]){await p.setViewportSize({width,height:800});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
+ await p.reload();await p.locator('[data-action=open-mode][data-screen=home]').click();const after=await p.evaluate(()=>CFOP.getStore());assert.equal(after.speed,2000);assert.equal(after.quizCount,50);assert.equal(after.quizSound,false);assert.equal(after.quizHaptics,true);assert.equal(after.readMode,'sequence');assert.equal(after.hideHelp,true);assert.equal(after.readDone,1);
+ // Explicit older preferences must survive an upgrade.
+ await p.evaluate(()=>localStorage.setItem('cfop.trainer.v1',JSON.stringify({speed:700,cubeSize:95,hapticStrength:3,turnSound:true,showControls:true,hideHelp:true,soundStyle:'click',realSoundDefaultApplied:true,quiz:{R:{attempts:9,correct:7}}})));await p.reload();await p.locator('[data-action=open-mode][data-screen=home]').click();const old=await p.evaluate(()=>CFOP.getStore());for(const [k,v] of Object.entries({speed:700,cubeSize:95,hapticStrength:3,turnSound:true,showControls:true,hideHelp:true,soundStyle:'click'}))assert.equal(old[k],v,k);assert.equal(old.quiz.R.correct,7);
+ checks.push('320–800px no overflow; all new preferences persist; existing install preferences/progress retained');
+ assert.deepEqual(errors,[]);const report={version:'3.6.0',passed:true,checks,console_errors:errors,physical_android_feedback_tested:false};fs.writeFileSync(path.join(out,'notation-update-verification.json'),JSON.stringify(report,null,2));console.log('PASS',JSON.stringify(report));
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,93 @@
+{
+  "source": "Independent Python cryptography AES-CBC encoder; packet layouts from pinned GAN protocol; FR facelet fixture from upstream utils.ts",
+  "mac": "11:22:33:44:55:66",
+  "vectors": [
+    {
+      "generation": 2,
+      "type": "FACELETS",
+      "name": "solved",
+      "plain": "4fe05397000002468acf13400000000000000000",
+      "encrypted": "8faa6af45fedde841796d05114bc3a79e4bbfc95",
+      "expected": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB"
+    },
+    {
+      "generation": 2,
+      "type": "FACELETS",
+      "name": "FR",
+      "plain": "4fe151f33128324770ce8b588800000000000000",
+      "encrypted": "4893b2b5fe894bb10eacbefa62851edc971df5d4",
+      "expected": "UUFUUFLLFUUURRRRRRFFRFFDFFDRRBDDBDDBLLDLLDLLDLBBUBBUBB"
+    },
+    {
+      "generation": 2,
+      "type": "COMMAND",
+      "plain": "0400000000000000000000000000000000000000",
+      "encrypted": "c113740cf6ee0efefd85d32d322e1a0ff2457737"
+    },
+    {
+      "generation": 2,
+      "type": "MOVE",
+      "plain": "2ff08000000000f6000000000000000000000000",
+      "encrypted": "874b528230d5cd40a5b7998c4cf868b0c0bf2f8f",
+      "expected": "U'"
+    },
+    {
+      "generation": 3,
+      "type": "FACELETS",
+      "name": "solved",
+      "plain": "550211fe000539700000091a2b3c4d0000000000",
+      "encrypted": "82c1e1955d667158abe8dd9f6e0040aa7dd68b19",
+      "expected": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB"
+    },
+    {
+      "generation": 3,
+      "type": "FACELETS",
+      "name": "FR",
+      "plain": "550211fe00151f331280c91dc33a2d6220000000",
+      "encrypted": "aa5e512a33a0ee5747c75b82996731832c2518ef",
+      "expected": "UUFUUFLLFUUURRRRRRFFRFFDFFDRRBDDBDDBLLDLLDLLDLBBUBBUBB"
+    },
+    {
+      "generation": 3,
+      "type": "COMMAND",
+      "plain": "68010000000000000000000000000000",
+      "encrypted": "66ab7c3223ef29cf165e6097725608f3"
+    },
+    {
+      "generation": 3,
+      "type": "MOVE",
+      "plain": "550107581b0000ff004200000000000000000000",
+      "encrypted": "b1c19addadab8e6293f2679c3593c0b5a63f112e",
+      "expected": "U'"
+    },
+    {
+      "generation": 4,
+      "type": "FACELETS",
+      "name": "solved",
+      "plain": "ed0efe000539700000091a2b3c4d000000000000",
+      "encrypted": "aee5aab48cf3d2038cbab4958d8ae41dd1b1051d",
+      "expected": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB"
+    },
+    {
+      "generation": 4,
+      "type": "FACELETS",
+      "name": "FR",
+      "plain": "ed0efe00151f331280c91dc33a2d622000000000",
+      "encrypted": "a6a647b98ffef968c509481e74654cb71d7a24e1",
+      "expected": "UUFUUFLLFUUURRRRRRFFRFFDFFDRRBDDBDDBLLDLLDLLDLBBUBBUBB"
+    },
+    {
+      "generation": 4,
+      "type": "COMMAND",
+      "plain": "dd0400ed00000000000000000000000000000000",
+      "encrypted": "f90f633459cad0d554bf4887873288761e235efe"
+    },
+    {
+      "generation": 4,
+      "type": "MOVE",
+      "plain": "0107581b0000ff00420000000000000000000000",
+      "encrypted": "820ba64c7bf06f17680cdd5df05ce9dd8fd384fa",
+      "expected": "U'"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+name: Android checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run audit:public
+      - run: npm run locales
+      - name: Check generated translations are committed
+        run: git diff --exit-code -- web/en
+      - run: npm run test:models
+      - run: npm run test:smart
+      - run: npm run test:smart-analysis
+      - run: npm run test:arrows
+      - run: npm run test:smart-ui
+      - run: npm run test:locales
+      - run: npm run test:player
+      - run: npm run test:reading
+      - run: npm run test:practice
+      - run: python setup_android_tools.py
+      - run: npm run test:practice-native
+      - run: npm run test:practice-integration
+      - run: python tests/tutorial-native.test.py
+      - run: python tests/tutorial-browser.test.py
+      - run: python build.py --unsigned
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-android-validation
+          path: |
+            dist/*_unsigned.apk
+            dist/build_verification.json
+          retention-days: 7

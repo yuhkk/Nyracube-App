@@ -1,0 +1,8 @@
+{
+  "selected_preview": "CFOP 18 Fuellvarianten 05",
+  "fill": "#ad9bf5",
+  "fill_opacity": 1,
+  "inactive_opacity": 0.025,
+  "regular_grid": {"color": "currentColor", "width": 0.65, "opacity": 0.75},
+  "solved_grid": {"color": "#554768", "width": 0.36, "opacity": 0.65}
+}

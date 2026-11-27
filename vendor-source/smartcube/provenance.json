@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/afedotov/gan-web-bluetooth",
+  "commit": "65173e2cdd0fa38ef384f237f6da8d76c177ed1e",
+  "license": "MIT",
+  "scope": "GAN Gen2, Gen3 and Gen4 packet decoding, encryption, quaternion events and timing helpers; native BLE transport by Nyracube",
+  "hardware_tested": false
+}

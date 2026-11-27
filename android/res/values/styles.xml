@@ -1,0 +1,13 @@
+<resources>
+  <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+    <item name="android:fontFamily">sans</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:windowLightNavigationBar">false</item>
+    <item name="android:windowActionModeOverlay">true</item>
+    <item name="android:windowBackground">#111217</item>
+    <item name="android:colorAccent">#B4A1FF</item>
+    <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+  </style>
+  <style name="LaunchTheme" parent="AppTheme"/>
+  <color name="icon_background">#111217</color>
+</resources>

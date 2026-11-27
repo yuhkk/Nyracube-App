@@ -1,0 +1,1 @@
+package android.util;public class SparseIntArray{private final java.util.Map<Integer,Integer> m=new java.util.HashMap<Integer,Integer>();public void put(int k,int v){m.put(k,v);}public int get(int k){return m.containsKey(k)?m.get(k):0;}}

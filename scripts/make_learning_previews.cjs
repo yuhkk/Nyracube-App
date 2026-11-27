@@ -1,0 +1,12 @@
+/* Exact, app-native vector diagrams. Grey marks regions outside the current goal. */
+const fs=require('node:fs'),path=require('node:path'),Cube=require('../web/cube.js');
+const file=path.resolve(__dirname,'../content/tutorial-videos.json'),data=JSON.parse(fs.readFileSync(file,'utf8'));
+const colors={G:'#767a84',B:'#376cff',R:'#f45459',O:'#ffb44c',W:'#f3f4f7',V:'#39c69c',Y:'#f5d567'};
+const centre=s=>s.slice(0,3).filter(Boolean).length===1;
+const masks={start:centre,cross:s=>centre(s)||(s[1]===-1&&s.slice(0,3).filter(Boolean).length===2),f2l:s=>centre(s)||s[1]<1,oll:s=>centre(s)||s[1]<1||s[4]===1,pll:()=>true};
+function svg(stage,below){const camera=Cube.viewOptions({phi:35,elev:below?-34:34}),phi=camera.phi*Math.PI/180,elev=camera.elev*Math.PI/180,right=[Math.cos(phi),0,-Math.sin(phi)],up=[-Math.sin(phi)*Math.sin(elev),Math.cos(elev),-Math.cos(phi)*Math.sin(elev)],view=[Math.sin(phi)*Math.cos(elev),Math.sin(elev),Math.cos(phi)*Math.cos(elev)],dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),project=v=>[110+dot(v,right)*42,108-dot(v,up)*42].map(v=>v.toFixed(2)).join(',');
+ const polygons=[];for(const s of Cube.solved()){const n=s.slice(3,6);if(dot(n,view)<=0)continue;const axis=n.findIndex(Boolean),other=[0,1,2].filter(a=>a!==axis);function points(inset){return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{const p=s.slice(0,3);p[axis]+=.5*n[axis];p[other[0]]+=inset*u;p[other[1]]+=inset*v;return project(p);}).join(' ');}polygons.push({depth:dot(s.slice(0,3),view),text:`<polygon points="${points(.5)}" fill="#101116"/><polygon points="${points(.455)}" fill="${colors[masks[stage](s)?s[6]:'G']}"/>`});}
+ return `<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-learning-stage="${stage}" data-view="${below?'bottom':'top'}" data-azimuth="${camera.phi}" data-elevation="${camera.elev}">${polygons.sort((a,b)=>a.depth-b.depth).map(p=>p.text).join('')}</svg>`;}
+const stages={cross:[['start','Vor Cross'],['cross','Cross gelöst']],f2l:[['cross','Cross gelöst'],['f2l','Zwei Ebenen gelöst']],oll:[['f2l','Zwei Ebenen gelöst'],['oll','Gelbe Seite gelöst']],pll:[['oll','Gelbe Seite gelöst'],['pll','Würfel gelöst']]};
+for(const section of data.sections)if(stages[section.id])section.lesson.figures=stages[section.id].map(([stage,label])=>({label,svg:svg(stage,['cross','f2l'].includes(section.id))}));
+fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n');console.log('Generated eight exact CFOP goal illustrations.');

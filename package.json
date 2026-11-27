@@ -1,0 +1,26 @@
+{
+  "name": "nyracube-android",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "locales": "node scripts/build_locales.cjs",
+    "audit:public": "node scripts/audit_public.cjs",
+    "test:models": "node tests/model.test.cjs && node tests/cube-camera.test.cjs && node tests/cfop-model.test.cjs && node tests/course-model.test.cjs && node tests/timer-core.test.cjs && node tests/cfop-practice.test.cjs && node tests/reading-core.test.cjs && node tests/learning-content.test.cjs && node tests/notation-quiz.test.cjs",
+    "test:locales": "node tests/locales.test.cjs",
+    "test:player": "node tests/tutorial-player.test.cjs",
+    "test:practice": "node tests/cfop-practice-ui.test.cjs && node tests/trainer-layout.test.cjs && node tests/interaction403.test.cjs",
+    "test:practice-native": "python tests/practice-native.test.py",
+    "test:practice-integration": "node tests/cfop-practice-integration.test.cjs",
+    "test:reading": "node tests/trainer420.test.cjs",
+    "test:smart": "node tests/smartcube-core.test.cjs && node tests/smartcube-protocol.test.cjs",
+    "build:smart": "node scripts/build_smartcube.cjs",
+    "test:smart-ui": "node tests/smartcube-ui.test.cjs",
+    "test:arrows": "node tests/smartcube-arrows.test.cjs",
+    "test:smart-analysis": "node tests/smartcube-analysis.test.cjs && node tests/solve-review.test.cjs",
+    "test:drill": "node tests/algorithm-drill.test.cjs && node tests/algorithm-drill-ui.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

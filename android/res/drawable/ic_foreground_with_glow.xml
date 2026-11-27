@@ -1,0 +1,1 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><bitmap android:src="@drawable/ic_launcher_glow" android:gravity="fill" android:filter="true" android:antialias="true"/></item><item android:drawable="@drawable/ic_foreground"/></layer-list>

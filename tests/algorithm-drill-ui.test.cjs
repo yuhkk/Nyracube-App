@@ -1,0 +1,54 @@
+/* Mobile Smartcube UI tests with a simulated encrypted GAN peripheral. */
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright');const root=path.resolve(__dirname,'..'),out=path.resolve(root,'../../work/update510/ui');fs.mkdirSync(out,{recursive:true});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CFOP_TEST_BROWSER,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});let p;const errors=[],checks=[];try{const ctx=await b.newContext({viewport:{width:412,height:915},locale:'de-DE',isMobile:true,hasTouch:true});await ctx.addInitScript({path:path.join(__dirname,'smartcube-device.js')});await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname!=='nyra.test')return r.abort();const f=path.join(root,'web',u.pathname==='/'?'index.html':u.pathname.slice(1));return r.fulfill({status:fs.existsSync(f)?200:404,contentType:f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.svg')?'image/svg+xml':'text/html',body:fs.existsSync(f)?fs.readFileSync(f):''});});p=await ctx.newPage();p.setDefaultTimeout(14000);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&m.text().includes('Smartcube subscriber'))errors.push(m.text());});const act=(a,sel='')=>p.locator(`[data-action="${a}"]${sel}`).first().click(),smart=a=>p.locator(`button[data-smart="${a}"]`).first().click(),practice=a=>p.locator(`[data-practice-action="${a}"]`).first().click();await p.goto('http://nyra.test');await p.waitForSelector('.smart-dialog');await smart('onboard-no');await act('finish-welcome');assert.deepEqual(await p.locator('.mode-copy strong').allTextContents(),['Notationstrainer','CFOP Trainer','Stoppuhr']);assert.equal(await p.locator('.hub-version').innerText(),'1.0.0');assert.equal(await p.locator('.hub-bluetooth').count(),1);await p.screenshot({path:path.join(out,'hub.png')});await p.setViewportSize({width:320,height:915});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.setViewportSize({width:412,height:915});checks.push('notation first, white version label and main-screen Bluetooth shortcut');
+ const hub=async()=>{await p.evaluate(()=>{for(let i=0;i<14&&CFOP.getRoute().screen!=='hub';i++)CFOP.back();});await p.waitForSelector('.mode-start');};
+ const sune=async()=>{await hub();await act('open-mode','[data-screen=home]');if(await p.locator('.cfop-intro-dialog').count())for(let i=0;i<4;i++)await p.keyboard.press('ArrowRight');await act('phase','[data-id=oll]');await act('category','[data-id=oll_corners]');await act('case','[data-id=oll_sune]');};
+ await hub();await act('open-mode','[data-screen=home]');if(await p.locator('.cfop-intro-dialog').count())for(let i=0;i<4;i++)await p.keyboard.press('ArrowRight');
+ await practice('setup');await p.locator('#training-sets summary').click();await p.locator('#drill-set-name').fill('Testset');await p.locator('[data-drill-choice=order]').click();await p.locator('[data-choice-value=ordered]').click();await p.locator('[data-drill-save]').click();assert.equal(await p.locator('[data-drill-load]').count(),1);await p.locator('[data-drill-load]').click();
+ await hub();await smart('connection');await smart('scan');await p.waitForSelector('[data-smart=pair]');await smart('pair');await p.waitForFunction(()=>SmartCubeConnection.state.synced);await smart('calibrate');await smart('close');
+ await sune();
+ assert.equal(await p.locator('details [data-practice-action=train-case]').count(),0);
+ for(const width of [320,412]){await p.setViewportSize({width,height:915});const boxes=await p.locator('.case-player-menus>details>summary').evaluateAll(els=>els.map(x=>{const r=x.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}}));assert(boxes[0].w>0&&boxes[0].x<boxes[1].x&&Math.abs(boxes[0].y-boxes[1].y)<1);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
+ const dropdown=p.locator('.practice-tools');
+ const collapsed=await p.locator('.case-player-menus').evaluate(el=>el.offsetHeight);
+ await dropdown.locator(':scope > summary').click();
+ await p.waitForFunction(base=>document.querySelector('.case-player-menus').offsetHeight>base,collapsed);
+ await dropdown.locator(':scope > summary').click();
+ await p.waitForFunction(base=>document.querySelector('.case-player-menus').offsetHeight===base,collapsed);
+ await practice('train-case');
+ await p.waitForFunction(()=>SmartCubeUI.getRun()?.drill?.phase==='setup');
+ assert.equal(await p.locator('.smart-round-top,.smart-loop-actions').count(),0);
+ const cubeStatus=p.locator('.smart-cube-stage .smart-cube-status');
+ assert.equal(await cubeStatus.getAttribute('data-online'),'true');
+ await cubeStatus.click({delay:620});await p.locator('.smart-align-dialog').waitFor();
+ assert.deepEqual(await p.locator('.smart-align-dialog button:not([data-smart=close])').allTextContents(),['Würfel ausrichten']);
+ await smart('calibrate');
+ await cubeStatus.click();
+ await p.evaluate(()=>{FakeGan.gyro(SmartCubeCore.qAxis(1,0));FakeGan.gyro(SmartCubeCore.qAxis(1,.75));});
+ await p.waitForFunction(()=>SmartCubeConnection.state.gyro&&Math.abs(SmartCubeConnection.state.quaternion.y)>.2);
+ await smart('calibrate');
+ await p.waitForFunction(()=>{
+  const canvas=document.getElementById('smart-connection-cube');
+  const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+  const colors=new Set();
+  for(let i=0;i<data.length;i+=4)if(data[i+3]===255)colors.add(data[i]*65536+data[i+1]*256+data[i+2]);
+  return colors.has(0xf3f4f7)&&colors.has(0x39c69c)&&!colors.has(0xf45459)&&!colors.has(0xffb44c);
+ });
+ await smart('close');
+ const rotate=async token=>{await p.evaluate(t=>{const r=SmartCubeUI.getRun();FakeGan.move(r.flip?SmartCubeCore.mapFaceMove(t,['z2']):t);},token);await p.waitForTimeout(35);};
+ async function finishMoves(){const seq=await p.evaluate(()=>SmartCubeUI.getRun().matcher.plan.steps.flatMap(x=>x.paths[0]));for(const t of seq)await rotate(t);}
+ await finishMoves();await p.waitForFunction(()=>SmartCubeUI.getRun().drill.phase==='perform');
+ await rotate('F');await rotate('B');assert.equal(await p.locator('#smart-follow-formula').isVisible(),false);assert.equal(await p.locator('#smart-undo').innerText(),"B' F'");
+ await rotate("B'");await rotate("F'");assert.equal(await p.locator('#smart-follow-formula').isVisible(),true);
+ await smart('drill-recall');assert.equal(await p.locator('#smart-follow-formula').isVisible(),false);await smart('drill-forgot');assert.equal(await p.locator('#smart-follow-formula').isVisible(),true);
+ await finishMoves();await p.waitForFunction(()=>SmartCubeUI.getRun().drill.phase==='setup');
+ assert.equal(await p.evaluate(()=>CFOP.getStore().smartCube.caseStats.oll_sune.best),null);
+ await finishMoves();for(let i=0;i<4;i++)await rotate('R');await p.waitForFunction(()=>SmartCubeUI.getRun().drill.memory);assert.equal(await p.evaluate(()=>SmartCubeUI.getRun().matcher.index),0);
+ await finishMoves();await p.waitForFunction(()=>CFOP.getStore().smartCube.caseStats.oll_sune.best>0);
+ assert.equal(await p.evaluate(()=>CFOP.getStore().smartCube.caseStats.oll_sune.total),2);
+ assert.equal(await p.locator('[data-smart=drill-settings]').count(),0);assert.equal(await p.locator('#drill-streak-dots i').count(),3);
+ await hub();await smart('connection');await p.locator('.smart-connection-info summary').click();assert.match(await p.locator('.smart-connection-info p').innerText(),/Bluetooth.*Gerätenamen/);await p.locator('.smart-connection-info summary').click();const name=p.locator('.smart-device-name');await name.click();assert.equal(await p.locator('#smart-rename-form').count(),0);await name.click({delay:620});await p.locator('#smart-cube-alias').fill('Mein Würfel');await p.locator('#smart-rename-form button').click();await p.getByText('Mein Würfel',{exact:true}).waitFor();await smart('calibrate');await smart('close');
+ await act('open-mode','[data-screen=home]');await practice('setup');if(await p.locator('[data-phase=f2l]').getAttribute('aria-pressed')==='true')await p.locator('[data-phase=f2l]').click();if(await p.locator('[data-phase=oll]').getAttribute('aria-pressed')==='false')await p.locator('[data-phase=oll]').click();await p.locator('#practice-case-picker summary').click();await p.locator('label:has([data-practice-case=oll_sune])').click();await p.locator('label:has([data-practice-case=oll_antisune])').click();await practice('start');await p.waitForFunction(()=>SmartCubeUI.getRun()?.mixed);assert.deepEqual(await p.evaluate(()=>SmartCubeUI.getRun().items.map(x=>x.id).sort()),['oll_antisune','oll_sune']);assert.equal(await p.locator('[data-smart=gyro-view]').getAttribute('aria-checked'),'true');
+ await p.evaluate(()=>FakeGan.disconnect());await p.locator('.smart-cube-status[data-online=false]').waitFor();
+ assert.deepEqual(errors,[]);console.log('PASS mobile player layout, named sets, simulated setup + Sune, two-move recovery, recall, R4, corrected attempt excluded first personal best, cube alias and mixed case dispatch.');
+ }catch(e){if(p)console.error(await p.evaluate(()=>({screen:window.CFOP?.getRoute(),phase:window.SmartCubeUI?.getRun()?.drill,body:document.body.innerText.slice(-1800)})),errors);throw e;}finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});

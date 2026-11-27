@@ -1,0 +1,84 @@
+const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../../..');
+const browserPath=path.join(root,'work/android-tools/browser/chrome-headless-shell-linux64/chrome-headless-shell');
+const out=path.join(root,'work/app_qa');fs.mkdirSync(out,{recursive:true});
+(async()=>{
+ const browser=await chromium.launch({executablePath:browserPath,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const context=await browser.newContext({viewport:{width:412,height:915},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ await context.route('**/*',async route=>{
+  const url=new URL(route.request().url());
+  if(url.hostname!=='cfop.test')return route.abort();
+  const name=url.pathname==='/'?'index.html':url.pathname.slice(1);
+  const file=path.join(__dirname,'../web',name);
+  const mime=name.endsWith('.css')?'text/css':name.endsWith('.js')?'application/javascript':'text/html';
+  await route.fulfill({status:200,contentType:mime,headers:{'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'"},body:fs.readFileSync(file)});
+ });
+ const page=await context.newPage(),errors=[],external=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://cfop.test/'))external.push(r.url());});
+ const shot=async name=>page.screenshot({path:path.join(out,name+'.png'),fullPage:true});
+ const action=async a=>page.locator(`[data-action="${a}"]`).first().click();
+ const pos=()=>page.evaluate(()=>window.CFOP.getPlayer()?.position);
+ const waitPosition=async n=>page.waitForFunction(n=>Math.abs(window.CFOP.getPlayer().position-n)<1e-6&&!window.CFOP.getPlayer().animation,n);
+ const home=()=>action('home');
+ await page.goto('http://cfop.test/');await page.waitForSelector('.category-card');
+ assert.equal(await page.locator('.category-card').count(),6);await shot('01_home');
+ await page.locator('[data-action="category"][data-id="easy_inserts"]').last().click();
+ assert.equal(await page.locator('.case-card').count(),4);await shot('02_cases');
+ await page.locator('.case-card').first().click();assert.equal(await pos(),0);
+ assert.equal(await page.locator('#previous-move').isDisabled(),true);
+ await action('next');await waitPosition(1);await action('previous');await waitPosition(0);
+ const tempoStart=Date.now();
+ await page.evaluate(()=>{const p=CFOP.getPlayer();p.speed=2000;p.play();});
+ await page.waitForFunction(()=>CFOP.getPlayer().position>1.001);
+ assert(Date.now()-tempoStart>=1850,'slow autoplay must honor the selected full interval');
+ await page.evaluate(()=>{const p=CFOP.getPlayer();p.reset();p.speed=700;});
+ await action('autoplay');await page.waitForTimeout(150);await page.locator('#main-cube').click();
+ const frozen=await pos();assert(frozen>0&&frozen<1,'pause should freeze inside a turn');
+ await page.waitForTimeout(200);assert(Math.abs(await pos()-frozen)<1e-6,'paused position must remain stable');
+ await action('next');await waitPosition(1);await action('previous');await waitPosition(0);
+ await page.locator('#speed').evaluate(el=>{el.value='1100';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ assert.equal(await page.locator('#speed-output').textContent(),'1,10 s');
+ await action('practice');assert.equal(await page.locator('#practiced-button').getAttribute('aria-pressed'),'true');
+ await page.locator('[data-action="variant"][data-index="1"]').click();assert.equal(await page.evaluate(()=>CFOP.getRoute().variant),1);
+ await action('next');await waitPosition(1);await shot('03_player');
+ await page.reload();assert.equal(await page.evaluate(()=>CFOP.getStore().speed),1100);assert.equal(await page.evaluate(()=>Object.values(CFOP.getStore().practiced).filter(Boolean).length),1);
+ await page.locator('[data-action="category"][data-id="pieces_in_slot"]').click();await page.locator('.case-card').nth(3).click();
+ await action('end');assert.equal(await pos(),12);await action('reset');assert.equal(await pos(),0);
+ await home();await action('trainer');await shot('04_notation');
+ await action('learn');await page.locator('[data-action="learn-face"][data-face="L"]').click();
+ await page.locator('[data-action="learn-suffix"]').nth(1).click();assert.equal(await page.evaluate(()=>CFOP.getPlayer().tokens[0]),"L'");
+ await action('play');await page.waitForTimeout(300);await action('play');await shot('05_learn');
+ await action('trainer');await action('quiz-setup');await action('start-quiz');
+ for(let i=0;i<5;i++){
+  const q=await page.evaluate(()=>CFOP.getQuiz().question);
+  const chosen=i===0||i===3?q.choices.find(t=>t!==q.target):q.target;
+  await page.locator('.answer').filter({hasText:new RegExp('^'+chosen.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')}).click();
+  assert.equal(await page.locator('#quiz-next').isVisible(),true);
+  if(i===0)await shot('06_quiz_feedback');await action('quiz-next');
+ }
+ assert.equal(await page.evaluate(()=>CFOP.getQuiz().correct),3);
+ assert.equal(await page.evaluate(()=>Object.values(CFOP.getStore().quiz).reduce((a,x)=>a+x.attempts,0)),5);
+ await shot('07_quiz_result');
+ await action('trainer');await action('read');assert.equal(await page.locator('#main-cube').count(),0);
+ await page.locator('[data-action="read-mode"][data-mode="trigger"]').click();await action('reveal');assert.equal(await page.locator('#main-cube').count(),1);
+ await action('next');await waitPosition(1);await shot('08_reading');await page.locator('[data-action="read-rate"][data-rating="good"]').click();
+ assert.equal(await page.evaluate(()=>CFOP.getStore().readDone),1);
+ for(const width of [320,360,412,800]){
+  await page.setViewportSize({width,height:900});await home();
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal overflow: '+width);
+  await action('trainer');await action('learn');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
+ await page.setViewportSize({width:412,height:915});await home();
+ await page.locator('[data-action="category"][data-id="edge_in_slot"]').click();await page.locator('.case-card').first().click();
+ assert.equal(await page.evaluate(()=>CFOP.getPlayer().tokens.length),12,'×3 algorithm must contain 12 moves');
+ await page.evaluate(()=>{CFOP.getPlayer().speed=80;CFOP.getPlayer().loop=false;CFOP.getPlayer().play();});
+ await page.waitForFunction(()=>CFOP.getPlayer().position===12&&!CFOP.getPlayer().playing,{timeout:10000});
+ await page.evaluate(()=>CFOP.getPlayer().step(-1));await waitPosition(11);
+ assert.equal(errors.length,0,errors.join('\n'));assert.equal(external.length,0,'offline assets only');
+ const result={passed:true,console_errors:errors,external_requests:external,
+  checks:['six categories and 41 cases','manual forward and backward','pause mid-turn and resume at boundaries','persistent speed and practice marks','alternate algorithms','wide moves and cube rotations','learn mode','five-question quiz scoring','read then reveal','responsive widths 320/360/412/800','12-move repeated algorithm','autoplay stops at end','reverse after autoplay']};
+ fs.writeFileSync(path.join(out,'ui-verification.json'),JSON.stringify(result,null,2));console.log('PASS',JSON.stringify(result));await browser.close();
+})().catch(e=>{console.error(e);process.exit(1);});

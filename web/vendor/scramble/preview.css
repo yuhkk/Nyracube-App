@@ -1,0 +1,2 @@
+:root{color-scheme:dark}
+html,body{width:100%;height:100%;margin:0;background:transparent;color:#eee;overflow:hidden}#host{display:flex;align-items:center;justify-content:center;width:100%;height:100%}twisty-player,scramble-display{width:100%;height:100%;--controls-height:0}twisty-player{--twisty-player-background:transparent}p{font:14px system-ui;text-align:center;color:#b7afc7;padding:15px}
